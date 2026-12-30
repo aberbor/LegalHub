@@ -124,10 +124,29 @@ En el primer arranque el servidor crea y precarga automáticamente una base de d
 ### Stack tecnológico principal
 - **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, Lucide Icons, `pdfjs-dist`.
 - **Backend:** Node.js, Express, TypeScript, `better-sqlite3` (modo WAL y claves foráneas activas), `multer`, `adm-zip`, `xlsx`, `pdf-lib`, `qrcode`.
-- **Servicios de IA en el producto (`@google/genai`):**
-  - `gemini-helium` para el asistente conversacional del despacho, análisis de documentos, extracción de datos en notificaciones LexNET/DEHú y lectura OCR de gastos deducibles.
-  - `gemini-3.5-transcribe` para transcripción de audio de llamadas.
-  - El cómputo legal de días hábiles, los cálculos fiscales y el encadenamiento criptográfico Veri\*factu se ejecutan mediante lógica determinista en TypeScript, nunca delegados al modelo.
+- **Inteligencia artificial (`@google/genai`):** integrada exclusivamente en el servidor mediante `GEMINI_API_KEY` (detalle en la siguiente sección).
+
+---
+
+## Uso de inteligencia artificial (en la aplicación y en el desarrollo)
+
+### 1. IA interna de la aplicación (en tiempo de ejecución)
+Todas las llamadas a modelos se realizan únicamente desde el backend (`server/gemini.ts`) usando el SDK oficial **`@google/genai`** con salida JSON estructurada (`response_format`), sin almacenar claves ni exponerlas al cliente:
+
+- **Asistente del despacho (`gemini-helium`):** responde preguntas en lenguaje natural sobre clientes, expedientes, agenda, llamadas y facturación reales guardados en SQLite, con citas navegables y opción de contrastar fuentes oficiales (BOE / AEAT). Puede proponer altas de plazos en la agenda que requieren confirmación explícita en un clic.
+- **Análisis documental (`gemini-helium`):** procesa archivos subidos (`PDF`, imágenes y texto) para generar resumen ejecutivo, clasificación documental, partes implicadas, riesgos, próximos pasos y fechas límite accionables.
+- **Extracción en buzón LexNET y DEHú (`gemini-helium`):** extrae asunto, organismo emisor, referencia, plazo y datos relevantes de notificaciones judiciales o administrativas importadas en PDF o ZIP.
+- **Lectura OCR de gastos deducibles (`gemini-helium`):** identifica emisor, NIF/CIF, número de factura, fecha, categoría, base imponible, IVA e IRPF a partir de facturas recibidas en PDF o imagen.
+- **Transcripción de llamadas (`gemini-3.5-transcribe`):** convierte audio de llamadas en texto y genera un resumen para la ficha de comunicaciones.
+- **Límite deliberado entre IA y lógica exacta:** el cómputo de días hábiles (art. 130.2 LEC y Ley 39/2015), la validación de NIF/CIF, el cálculo de impuestos y modelos AEAT (303, 130, 111, 347) y el encadenamiento criptográfico `SHA-256` de Veri\*factu se ejecutan mediante código TypeScript determinista y auditable, nunca delegados al modelo. Si falta `GEMINI_API_KEY` o la API falla, la interfaz avisa con claridad sin inventar resultados.
+
+### 2. Herramientas de IA utilizadas en el desarrollo
+Durante la construcción del proyecto se ha empleado asistencia de **modelos de lenguaje de Gemini** como apoyo de ingeniería de software en todo el ciclo de desarrollo:
+
+- **Diseño de arquitectura y modelo de datos:** estructuración de la separación entre frontend (`React/Vite`), backend (`Express/TypeScript`), esquema relacional `SQLite`, control de permisos por rol (RBAC) y diseño de la API REST.
+- **Implementación y refactorización de código:** aceleración en la creación de componentes modulares en React y Tailwind CSS v4, endpoints protegidos en servidor, importador CSV/Excel, generación de datos y PDFs ficticios de prueba (`pdf-lib`) y ajustes de diseño responsive para móvil.
+- **Revisión técnica y depuración:** comprobación de tipos TypeScript, detección y corrección de errores de compilación, auditoría de validaciones de seguridad básica (consultas parametrizadas, confinamiento de subidas en `uploads/`, hashes `scrypt`/`SHA-256`) y verificación de coherencia entre frontend y backend.
+- **Documentación:** redacción y actualización de este `README.md` y organización de la guía de arranque local.
 
 ---
 
@@ -173,3 +192,4 @@ npm start        # Arranca el servidor en producción
 - **Redacción guiada y plantillas `.docx`:** generación de hojas de encargo, burofax y escritos pre-rellenados con datos del asunto.
 - **Arquitectura multi-despacho y PostgreSQL:** migración de SQLite a base de datos relacional escalable, almacenamiento de objetos cifrado y aislamiento por organización.
 - **Pruebas automatizadas E2E y firma electrónica avanzada:** cobertura automatizada de flujos críticos y solicitud de firma de presupuestos desde el portal del cliente.
+- **Integración con Claude, ChatGPT o cualquier IA externa mediante MCP (Model Context Protocol):** exposición controlada de un servidor MCP con permisos RBAC y auditoría para consultar clientes, expedientes, plazos y documentos (o proponer tareas confirmables) directamente desde asistentes externos compatibles.
