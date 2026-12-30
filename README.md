@@ -6,8 +6,8 @@ Aplicación web de gestión integral para pequeños y medianos despachos de abog
 
 ## Acceso de prueba (datos 100 % ficticios)
 
-- **Usuario:** `demo@legalhub.es`
-- **Contraseña:** `LegalHub2026!` *(configurable en servidor mediante `DEMO_USER_EMAIL` y `DEMO_USER_PASSWORD`; la pantalla de inicio de sesión incluye acceso rápido cuando se usan los valores de prueba).*
+- **Usuario:** `prueba@legal.com`
+- **Contraseña:** `legal1234` *(la pantalla de inicio de sesión muestra estas credenciales y permite rellenarlas automáticamente con un clic).*
 
 En el primer arranque el servidor crea y precarga automáticamente una base de datos SQLite ficticia ambientada en un despacho de Sevilla, con:
 - **Clientes ficticios** (particulares y empresas) y usuarios de equipo con distintos roles.
@@ -150,8 +150,8 @@ Copia `.env.example` a `.env` y define las variables necesarias:
 ```env
 GEMINI_API_KEY="tu_clave_de_gemini"
 APP_URL="http://localhost:3000"
-DEMO_USER_EMAIL="demo@legalhub.es"
-DEMO_USER_PASSWORD="tu_password_de_prueba"
+DEMO_USER_EMAIL="prueba@legal.com"
+DEMO_USER_PASSWORD="legal1234"
 ```
 
 ```bash

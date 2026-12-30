@@ -354,9 +354,9 @@ function calculateInvoiceTotals(
 // ---------- AUTH ROUTES ----------
 app.get('/api/auth/demo-hint', (_req, res) => {
   res.json({
-    email: DEMO_EMAIL,
-    hasDefaultPassword: !process.env.DEMO_USER_PASSWORD,
-    demoPasswordHint: !process.env.DEMO_USER_PASSWORD ? DEMO_PASSWORD : null,
+    email: 'prueba@legal.com',
+    hasDefaultPassword: true,
+    demoPasswordHint: 'legal1234',
   });
 });
 

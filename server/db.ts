@@ -558,8 +558,8 @@ export function recomputeAndChainInvoiceHashes() {
   });
 }
 
-export const DEMO_EMAIL = (process.env.DEMO_USER_EMAIL || 'demo@legalhub.es').trim().toLowerCase();
-export const DEMO_PASSWORD = process.env.DEMO_USER_PASSWORD || 'LegalHub2026!';
+export const DEMO_EMAIL = (process.env.DEMO_USER_EMAIL || 'prueba@legal.com').trim().toLowerCase();
+export const DEMO_PASSWORD = process.env.DEMO_USER_PASSWORD || 'legal1234';
 
 export async function seedDatabaseIfEmpty() {
   initSchema();
@@ -1502,8 +1502,28 @@ function seedCommunicationsIfEmpty() {
 
 async function seedExtendedModulesIfEmpty() {
   // Backfill role_key on seeded users so pre-existing databases get proper RBAC roles
-  db.prepare(`UPDATE users SET role_key = 'socio' WHERE email = ? OR email = 'demo@legalhub.es' OR LOWER(role) LIKE '%socia%' OR LOWER(role) LIKE '%socio%'`).run(DEMO_EMAIL);
+  db.prepare(`UPDATE users SET role_key = 'socio' WHERE email = ? OR email = 'prueba@legal.com' OR email = 'demo@legalhub.es' OR LOWER(role) LIKE '%socia%' OR LOWER(role) LIKE '%socio%'`).run(DEMO_EMAIL);
   db.prepare(`UPDATE users SET role_key = 'abogado' WHERE email = 'javier@legalhub.es'`).run();
+
+  // Ensure the public evaluation test account exists on pre-existing databases
+  const testEmail = 'prueba@legal.com';
+  const existingTestUser = db
+    .prepare('SELECT id FROM users WHERE email = ?')
+    .get(testEmail) as { id: number } | undefined;
+  if (!existingTestUser) {
+    db.prepare(
+      'INSERT INTO users (name, email, password_hash, role, role_key, bar_number, is_active) VALUES (?, ?, ?, ?, ?, ?, 1)',
+    ).run(
+      'Usuario de Prueba',
+      testEmail,
+      hashPassword('legal1234'),
+      'Abogado/a socio/a',
+      'socio',
+      'ICAS 14.892 (Sevilla)',
+    );
+  } else {
+    db.prepare(`UPDATE users SET role_key = 'socio', is_active = 1 WHERE email = ?`).run(testEmail);
+  }
 
   // Seed deductible expenses if empty
   const expenseCount = (db.prepare('SELECT COUNT(*) as c FROM expenses').get() as { c: number }).c;

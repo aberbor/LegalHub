@@ -21,7 +21,10 @@ export function LoginView({ theme, onToggleTheme, onAuthenticated }: LoginViewPr
   const [demoHint, setDemoHint] = useState<{
     email: string;
     demoPasswordHint: string | null;
-  } | null>(null);
+  } | null>({
+    email: 'prueba@legal.com',
+    demoPasswordHint: 'legal1234',
+  });
 
   useEffect(() => {
     apiRequest<{ email: string; demoPasswordHint: string | null }>('/api/auth/demo-hint')
