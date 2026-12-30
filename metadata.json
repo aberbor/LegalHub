@@ -1,0 +1,6 @@
+{
+  "name": "LegalHub",
+  "description": "CRM jurídico con IA para despachos de abogados: gestión de clientes, expedientes, archivo documental, análisis de documentos con IA, agenda y plazos procesales, control de conflicto de intereses y facturación con IVA e IRPF.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
